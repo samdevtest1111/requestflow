@@ -18,8 +18,10 @@ app.use(cookieParser());
 
 // Routes
 const authRoutes = require("./routes/authRoutes");
+const requestRoutes = require("./routes/requestRoutes");
 
 app.use("/api/auth", authRoutes);
+app.use("/api/requests", requestRoutes);
 
 // Start server
 app.listen(PORT, () =>
