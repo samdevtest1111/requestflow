@@ -30,10 +30,9 @@ export default function LoginPage() {
         throw new Error(data.message || "Login failed");
       }
 
-      router.push("/dashboard");
-    } catch (err: any) {
-      setError(err.message);
-    } finally {
+      window.location.href = "/dashboard";
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Invalid credentials");
       setLoading(false);
     }
   };
