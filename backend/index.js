@@ -19,9 +19,11 @@ app.use(cookieParser());
 // Routes
 const authRoutes = require("./routes/authRoutes");
 const requestRoutes = require("./routes/requestRoutes");
+const approvalRoutes = require("./routes/approvalRoutes");
 
 app.use("/api/auth", authRoutes);
 app.use("/api/requests", requestRoutes);
+app.use("/api/approval", approvalRoutes);
 
 // Start server
 app.listen(PORT, () =>
