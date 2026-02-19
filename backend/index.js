@@ -20,10 +20,12 @@ app.use(cookieParser());
 const authRoutes = require("./routes/authRoutes");
 const requestRoutes = require("./routes/requestRoutes");
 const approvalRoutes = require("./routes/approvalRoutes");
+const paymentRoutes = require("./routes/paymentRoutes");
 
 app.use("/api/auth", authRoutes);
 app.use("/api/requests", requestRoutes);
 app.use("/api/approval", approvalRoutes);
+app.use("/api/payment", paymentRoutes);
 
 // Start server
 app.listen(PORT, () =>
