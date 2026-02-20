@@ -11,10 +11,19 @@ const getPendingRequests = async (req, res) => {
   try {
     const requests = await prisma.request.findMany({
       where: { status: "pending" },
+      include: {
+        user: {
+          select: {
+            name: true,
+            email: true,
+          },
+        },
+      },
       orderBy: { createdAt: "desc" },
     });
     res.status(200).json({ requests });
   } catch (err) {
+    console.error("Fetch Error:", err);
     res.status(500).json({ message: "Server error" });
   }
 };
