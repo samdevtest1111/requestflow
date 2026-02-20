@@ -5,7 +5,9 @@ const {
   loginUser,
   logoutUser,
 } = require("../controllers/authController");
-const { authenticate } = require("../middleware/authMiddleware");
+
+// FIXED: Removed curly braces because you exported it directly
+const authenticate = require("../middleware/authMiddleware");
 
 // Auth routes
 router.post("/register", registerUser);

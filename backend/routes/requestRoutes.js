@@ -4,7 +4,9 @@ const {
   submitRequest,
   getUserRequests,
 } = require("../controllers/requestController");
-const { authenticate } = require("../middleware/authMiddleware");
+
+// FIXED: Removed { } because authMiddleware is a direct export
+const authenticate = require("../middleware/authMiddleware");
 
 // Protected routes
 router.post("/", authenticate, submitRequest);

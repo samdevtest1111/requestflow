@@ -5,7 +5,9 @@ const {
   subscribePlan,
   getUserSubscription,
 } = require("../controllers/paymentController");
-const { authenticate } = require("../middleware/authMiddleware");
+
+// FIXED: Removed curly braces to match your middleware export
+const authenticate = require("../middleware/authMiddleware");
 
 // Protected routes
 router.get("/plans", authenticate, getPlans);

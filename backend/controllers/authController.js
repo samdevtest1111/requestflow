@@ -55,8 +55,8 @@ const loginUser = async (req, res) => {
 
     res.cookie("auth_token", token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      secure: false, // MUST be false on localhost
+      sameSite: "lax", // ok for localhost
       path: "/",
     });
 

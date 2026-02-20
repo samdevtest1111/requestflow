@@ -1,11 +1,28 @@
 const prisma = require("../prismaClient");
 
+// Get all pending requests (For Managers)
+const getPendingRequests = async (req, res) => {
+  if (req.user.role !== "manager") {
+    return res
+      .status(403)
+      .json({ message: "Only managers can view pending requests" });
+  }
+
+  try {
+    const requests = await prisma.request.findMany({
+      where: { status: "pending" },
+      orderBy: { createdAt: "desc" },
+    });
+    res.status(200).json({ requests });
+  } catch (err) {
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
 // Approve a request
 const approveRequest = async (req, res) => {
   const { requestId } = req.params;
-  const userRole = req.user.role;
-
-  if (userRole !== "manager") {
+  if (req.user.role !== "manager") {
     return res
       .status(403)
       .json({ message: "Only managers can approve requests" });
@@ -18,7 +35,6 @@ const approveRequest = async (req, res) => {
     });
     res.status(200).json({ message: "Request approved", request });
   } catch (err) {
-    console.error(err);
     res.status(500).json({ message: "Server error" });
   }
 };
@@ -26,9 +42,7 @@ const approveRequest = async (req, res) => {
 // Reject a request
 const rejectRequest = async (req, res) => {
   const { requestId } = req.params;
-  const userRole = req.user.role;
-
-  if (userRole !== "manager") {
+  if (req.user.role !== "manager") {
     return res
       .status(403)
       .json({ message: "Only managers can reject requests" });
@@ -41,9 +55,8 @@ const rejectRequest = async (req, res) => {
     });
     res.status(200).json({ message: "Request rejected", request });
   } catch (err) {
-    console.error(err);
     res.status(500).json({ message: "Server error" });
   }
 };
 
-module.exports = { approveRequest, rejectRequest };
+module.exports = { approveRequest, rejectRequest, getPendingRequests };
