@@ -77,4 +77,33 @@ const logoutUser = (req, res) => {
   res.status(200).json({ message: "Logged out successfully" });
 };
 
-module.exports = { registerUser, loginUser, logoutUser };
+// Get Current User Profile & Check Pro Status
+const getMe = async (req, res) => {
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: req.user.id },
+      include: {
+        userSubscriptions: {
+          where: { status: "active" },
+        },
+      },
+    });
+
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    // logic: If they have any active subscription, they are Pro
+    const isPro = user.userSubscriptions.length > 0;
+
+    res.status(200).json({
+      userId: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role || "user",
+      isPro: isPro,
+    });
+  } catch (err) {
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+module.exports = { registerUser, loginUser, logoutUser, getMe };

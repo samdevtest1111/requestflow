@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
-type User = { userId: string; role: string };
+// Added isPro property here to fix the TS error
+type User = { userId: string; role: string; isPro?: boolean };
+
 type Request = {
   id: string;
   title: string;
@@ -19,7 +21,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [error, setError] = useState(""); // State to track backend errors
+  const [error, setError] = useState("");
 
   const fetchData = async () => {
     try {
@@ -51,7 +53,7 @@ export default function DashboardPage() {
 
   const handleRequestSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(""); // Reset error on new attempt
+    setError("");
 
     try {
       const res = await fetch("http://localhost:5000/api/requests", {
@@ -68,7 +70,6 @@ export default function DashboardPage() {
         setDescription("");
         fetchData();
       } else {
-        // SET ERROR MESSAGE FROM BACKEND
         setError(data.message || "Failed to submit request");
       }
     } catch (err) {
@@ -112,13 +113,21 @@ export default function DashboardPage() {
             </span>
           </div>
           <div className="flex items-center gap-4">
-            <div className="text-right mr-2">
+            <div className="text-right mr-2 flex flex-col items-end">
               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                 Access Level
               </p>
-              <p className="text-sm font-bold text-indigo-600 uppercase">
-                {user?.role}
-              </p>
+              <div className="flex items-center gap-2">
+                <p className="text-sm font-bold text-indigo-600 uppercase">
+                  {user?.role}
+                </p>
+                {/* PRO INDICATOR BADGE */}
+                {user?.isPro && (
+                  <span className="text-[9px] bg-gradient-to-r from-amber-400 to-orange-500 text-white px-2 py-0.5 rounded-full font-black tracking-tighter shadow-sm border border-amber-200">
+                    PRO
+                  </span>
+                )}
+              </div>
             </div>
             <button
               onClick={handleLogout}
@@ -132,32 +141,68 @@ export default function DashboardPage() {
 
       <main className="max-w-7xl mx-auto p-6 lg:p-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* LEFT COLUMN: Actions */}
           <div className="lg:col-span-4 space-y-6">
+            {user?.role === "user" && !user?.isPro && (
+              <section className="bg-gradient-to-br from-indigo-600 to-violet-700 rounded-2xl p-6 text-white shadow-lg shadow-indigo-100">
+                <div className="flex justify-between items-start mb-4">
+                  <div className="bg-white/20 p-2 rounded-lg">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                    </svg>
+                  </div>
+                  <span className="text-[10px] font-black uppercase tracking-[0.2em] bg-indigo-400/30 px-2 py-1 rounded">
+                    Membership
+                  </span>
+                </div>
+                <h3 className="text-lg font-bold mb-1">Upgrade to Pro</h3>
+                <p className="text-indigo-100 text-xs leading-relaxed mb-4">
+                  Get active subscriptions to submit unlimited requests and
+                  unlock manager reviews.
+                </p>
+                <button
+                  onClick={() => router.push("/subscription")}
+                  className="w-full bg-white text-indigo-600 font-bold py-2.5 rounded-xl text-sm transition-transform active:scale-95 hover:bg-indigo-50"
+                >
+                  View Pricing Plans
+                </button>
+              </section>
+            )}
+
             <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
               <h2 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-6">
                 {user?.role === "manager" ? "Control Center" : "New Submission"}
               </h2>
               {user?.role === "user" ? (
                 <form onSubmit={handleRequestSubmit} className="space-y-4">
-                  {/* ERROR ALERT BOX */}
                   {error && (
-                    <div className="p-3 bg-rose-50 border border-rose-100 text-rose-600 rounded-xl text-xs font-bold animate-in fade-in slide-in-from-top-1">
-                      ⚠️ {error}
+                    <div className="p-4 bg-rose-50 border border-rose-100 text-rose-600 rounded-xl text-xs font-bold space-y-2">
+                      <p>⚠️ {error}</p>
+                      {error.toLowerCase().includes("subscription") && (
+                        <button
+                          type="button"
+                          onClick={() => router.push("/subscription")}
+                          className="block text-indigo-600 underline hover:text-indigo-800"
+                        >
+                          Unlock access here →
+                        </button>
+                      )}
                     </div>
                   )}
 
                   <div>
-                    <div className="flex justify-between items-end mb-1.5">
-                      <label className="block text-[11px] font-black text-slate-500 uppercase tracking-wider">
-                        Request Title
-                      </label>
-                      <span
-                        className={`text-[10px] font-bold ${title.length < 5 ? "text-rose-500" : "text-slate-400"}`}
-                      >
-                        {title.length}/5 min
-                      </span>
-                    </div>
+                    <label className="block text-[11px] font-black text-slate-500 uppercase tracking-wider mb-1.5">
+                      Request Title
+                    </label>
                     <input
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
@@ -167,16 +212,9 @@ export default function DashboardPage() {
                   </div>
 
                   <div>
-                    <div className="flex justify-between items-end mb-1.5">
-                      <label className="block text-[11px] font-black text-slate-500 uppercase tracking-wider">
-                        Detailed Reasoning
-                      </label>
-                      <span
-                        className={`text-[10px] font-bold ${description.length < 10 ? "text-rose-500" : "text-slate-400"}`}
-                      >
-                        {description.length}/10 min
-                      </span>
-                    </div>
+                    <label className="block text-[11px] font-black text-slate-500 uppercase tracking-wider mb-1.5">
+                      Detailed Reasoning
+                    </label>
                     <textarea
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
@@ -187,42 +225,24 @@ export default function DashboardPage() {
 
                   <button
                     type="submit"
-                    disabled={title.length < 5 || description.length < 10}
-                    className="w-full bg-indigo-600 text-white font-bold py-3 rounded-xl hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition-all shadow-lg shadow-indigo-100 active:scale-[0.98]"
+                    className="w-full bg-indigo-600 text-white font-bold py-3 rounded-xl hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-100 active:scale-[0.98]"
                   >
                     Submit Request
                   </button>
                 </form>
               ) : (
                 <div className="bg-indigo-50/50 p-5 rounded-2xl border border-indigo-100">
-                  <div className="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center text-white mb-4">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="20"
-                      height="20"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                    </svg>
-                  </div>
-                  <p className="text-sm text-indigo-900 leading-relaxed font-semibold">
+                  <p className="text-sm text-indigo-900 font-semibold">
                     Admin Dashboard active.
                   </p>
                   <p className="text-xs text-indigo-700/70 mt-1">
-                    Review pending employee submissions and manage
-                    organizational workflow.
+                    Review pending employee submissions.
                   </p>
                 </div>
               )}
             </section>
           </div>
 
-          {/* RIGHT COLUMN: List */}
           <div className="lg:col-span-8">
             <section className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
               <div className="px-6 py-5 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
@@ -241,7 +261,7 @@ export default function DashboardPage() {
                 {requests.length === 0 && (
                   <div className="py-24 text-center">
                     <p className="text-slate-400 text-sm font-medium">
-                      No active requests found in the system.
+                      No active requests found.
                     </p>
                   </div>
                 )}
@@ -253,16 +273,10 @@ export default function DashboardPage() {
                   >
                     <div className="space-y-1.5 flex-1">
                       {user?.role === "manager" && req.user && (
-                        <div className="flex items-center gap-2 mb-2">
-                          <div className="w-5 h-5 bg-slate-200 rounded-full flex items-center justify-center text-[10px] font-bold text-slate-600">
-                            {req.user.name.charAt(0)}
-                          </div>
-                          <p className="text-[11px] font-black text-indigo-600 uppercase tracking-tighter">
-                            {req.user.name}
-                          </p>
-                        </div>
+                        <p className="text-[11px] font-black text-indigo-600 uppercase tracking-tighter mb-1">
+                          {req.user.name}
+                        </p>
                       )}
-
                       <h3 className="text-sm font-bold text-slate-900 uppercase tracking-tight">
                         {req.title}
                       </h3>
@@ -288,13 +302,13 @@ export default function DashboardPage() {
                       <div className="flex gap-2 shrink-0">
                         <button
                           onClick={() => handleAction(req.id, "approve")}
-                          className="px-4 py-2 bg-emerald-600 text-white text-[11px] font-bold rounded-xl hover:bg-emerald-700 transition-all shadow-md shadow-emerald-100 active:scale-95"
+                          className="px-4 py-2 bg-emerald-600 text-white text-[11px] font-bold rounded-xl hover:bg-emerald-700 shadow-md shadow-emerald-100"
                         >
                           APPROVE
                         </button>
                         <button
                           onClick={() => handleAction(req.id, "reject")}
-                          className="px-4 py-2 bg-white text-rose-600 text-[11px] font-bold rounded-xl border border-rose-200 hover:bg-rose-50 transition-all active:scale-95"
+                          className="px-4 py-2 bg-white text-rose-600 text-[11px] font-bold rounded-xl border border-rose-200 hover:bg-rose-50"
                         >
                           REJECT
                         </button>
