@@ -1,15 +1,19 @@
 const express = require("express");
 const router = express.Router();
+
+// MATCH THESE NAMES TO YOUR CONTROLLER
 const {
   submitRequest,
   getUserRequests,
 } = require("../controllers/requestController");
 
-// FIXED: Removed { } because authMiddleware is a direct export
 const authenticate = require("../middleware/authMiddleware");
+const checkSubscription = require("../middleware/checkSubscription");
 
-// Protected routes
-router.post("/", authenticate, submitRequest);
+// 1. Get logged-in user's requests
 router.get("/", authenticate, getUserRequests);
+
+// 2. Create a request (Protected by the Payment Wall)
+router.post("/", authenticate, checkSubscription, submitRequest);
 
 module.exports = router;

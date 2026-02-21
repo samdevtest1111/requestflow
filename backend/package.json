@@ -22,6 +22,8 @@
     "jsonwebtoken": "^9.0.3",
     "next-auth": "^4.24.13",
     "prisma": "^4.16.2",
+    "razorpay": "^2.9.6",
+    "stripe": "^20.3.1",
     "zod": "^4.3.6"
   },
   "devDependencies": {
